@@ -29,3 +29,5 @@ jobs:
           postman-access-token: ${{ steps.postman-token.outputs.token }}
           postman-team-id: ${{ steps.postman-token.outputs.team-id }}
           github-token: ${{ github.token }}
+
+          gh-fallback-token: ${{ secrets.GH_FALLBACK_TOKEN }}
