@@ -1,0 +1,13 @@
+version: 2
+workspace:
+  id: 01c4503d-aea6-47d0-ab3c-a47e4d6f7c02
+canonical:
+  collections:
+    ../postman/collections/payment-refund-api: 60911497-aabe0acb-0efb-53a0-80e8-6cf7ef52d916
+    ../postman/collections/[Smoke] payment-refund-api: 60911497-04590c42-0346-5f09-9a0e-91edeed99d45
+    ../postman/collections/[Contract] payment-refund-api: 60911497-0aa04048-22c2-5243-bde6-8cd4f89513f7
+  environments:
+    ../postman/environments/prod.postman_environment.json: 60911497-3baf8fce-2690-4929-80d6-425c1f8ad4f5
+  specs:
+    spec-url:https://raw.githubusercontent.com/nandhu441998-collab/postman-api-onboarding-practice/main/payment-refund-api-openapi.yaml: 9f0d4912-f418-444b-ab07-2bfc78d2fdf9
+    ../payment-refund-api-openapi.yaml: 9f0d4912-f418-444b-ab07-2bfc78d2fdf9
