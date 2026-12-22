@@ -1,4 +1,5 @@
 $kind: collection
+id: aabe0acb-0efb-53a0-80e8-6cf7ef52d916
 description: |-
   Comprehensive API for managing payment refunds in a financial services platform.
   This API handles refund creation, status tracking, cancellation, and reporting for
@@ -16,10 +17,11 @@ description: |-
   Contact Support:
    Name: Payment Platform Team
    Email: payment-platform@example.com
+  x-pm-onboarding-content-receipt: {"schemaVersion":1,"algorithm":"sha256","digest":"a829cfa46a4867af8b64372ce8c01248ffc8de2a49bded3bdad85a7528ef4bc3"}
 variables:
   baseUrl: https://api.payments.example.com/v2
 auth:
-  - id: f8af981d-b85e-45f4-bb51-e19aa0b51e2e
+  - id: 8043a299-02fc-41bf-bf96-71d3b30da60c
     type: oauth2
     name: oauth2 auth
     credentials:

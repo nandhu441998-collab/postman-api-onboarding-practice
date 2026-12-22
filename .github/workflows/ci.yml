@@ -1,6 +1,5 @@
 name: CI/CD Pipeline
 on:
-  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -10,15 +9,17 @@ on:
 concurrency:
   group: postman-onboard-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: false
-permissions:
-  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      HAS_SSL_CERT: ${{ secrets.POSTMAN_SSL_CLIENT_CERT_B64 != '' }}
     steps:
       - uses: actions/checkout@v5
       - name: Install Postman CLI
-        run: curl -fsSL https://dl-cli.pstmn.io/install/unix.sh | sh
+        env:
+          POSTMAN_CLI_INSTALL_URL: https://dl-cli.pstmn.io/install/unix.sh
+        run: curl -fsSL "$POSTMAN_CLI_INSTALL_URL" | sh
       - name: Login to Postman CLI
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
@@ -45,37 +46,56 @@ jobs:
             file.puts("POSTMAN_ENVIRONMENT_UID=#{environment}")
           end
           RUBY
-      - name: Check for a customer API target
-        id: api-target
+      - name: Decode SSL certificates
+        if: ${{ env.HAS_SSL_CERT == 'true' }}
         env:
-          CI_BASE_URL: ${{ vars.CI_BASE_URL }}
+          POSTMAN_SSL_CLIENT_CERT_B64: ${{ secrets.POSTMAN_SSL_CLIENT_CERT_B64 }}
+          POSTMAN_SSL_CLIENT_KEY_B64: ${{ secrets.POSTMAN_SSL_CLIENT_KEY_B64 }}
+          POSTMAN_SSL_EXTRA_CA_CERTS_B64: ${{ secrets.POSTMAN_SSL_EXTRA_CA_CERTS_B64 }}
         run: |
-          if [ -n "$CI_BASE_URL" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "A customer API target is configured; live tests will run."
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "No CI_BASE_URL is configured. Live API tests are skipped until a real, reachable service URL is provided."
+          mkdir -p "$RUNNER_TEMP/postman-ssl"
+          printf %s "$POSTMAN_SSL_CLIENT_CERT_B64" | base64 -d > "$RUNNER_TEMP/postman-ssl/client.crt"
+          printf %s "$POSTMAN_SSL_CLIENT_KEY_B64" | base64 -d > "$RUNNER_TEMP/postman-ssl/client.key"
+          if [ -n "$POSTMAN_SSL_EXTRA_CA_CERTS_B64" ]; then
+            printf %s "$POSTMAN_SSL_EXTRA_CA_CERTS_B64" | base64 -d > "$RUNNER_TEMP/postman-ssl/ca.crt"
           fi
       - name: Run Smoke Tests
-        if: steps.api-target.outputs.available == 'true'
         env:
-          CI_BASE_URL: ${{ vars.CI_BASE_URL }}
           CI_ENVIRONMENT: ${{ vars.CI_ENVIRONMENT || 'Production' }}
+          POSTMAN_SSL_CLIENT_PASSPHRASE: ${{ secrets.POSTMAN_SSL_CLIENT_PASSPHRASE }}
         run: |
-          postman collection run "$POSTMAN_SMOKE_COLLECTION_UID" \
-            -e "$POSTMAN_ENVIRONMENT_UID" \
-            --report-events \
-            --env-var "CI_ENVIRONMENT=$CI_ENVIRONMENT" \
-            --env-var "baseUrl=$CI_BASE_URL"
+          CMD=(postman collection run "$POSTMAN_SMOKE_COLLECTION_UID"
+            -e "$POSTMAN_ENVIRONMENT_UID"
+            --report-events
+            --env-var "CI_ENVIRONMENT=$CI_ENVIRONMENT")
+          if [ -f "$RUNNER_TEMP/postman-ssl/client.crt" ]; then
+            CMD+=(--ssl-client-cert "$RUNNER_TEMP/postman-ssl/client.crt"
+              --ssl-client-key "$RUNNER_TEMP/postman-ssl/client.key")
+            if [ -n "$POSTMAN_SSL_CLIENT_PASSPHRASE" ]; then
+              CMD+=(--ssl-client-passphrase "$POSTMAN_SSL_CLIENT_PASSPHRASE")
+            fi
+            if [ -f "$RUNNER_TEMP/postman-ssl/ca.crt" ]; then
+              CMD+=(--ssl-extra-ca-certs "$RUNNER_TEMP/postman-ssl/ca.crt")
+            fi
+          fi
+          "${CMD[@]}"
       - name: Run Contract Tests
-        if: steps.api-target.outputs.available == 'true'
         env:
-          CI_BASE_URL: ${{ vars.CI_BASE_URL }}
           CI_ENVIRONMENT: ${{ vars.CI_ENVIRONMENT || 'Production' }}
+          POSTMAN_SSL_CLIENT_PASSPHRASE: ${{ secrets.POSTMAN_SSL_CLIENT_PASSPHRASE }}
         run: |
-          postman collection run "$POSTMAN_CONTRACT_COLLECTION_UID" \
-            -e "$POSTMAN_ENVIRONMENT_UID" \
-            --report-events \
-            --env-var "CI_ENVIRONMENT=$CI_ENVIRONMENT" \
-            --env-var "baseUrl=$CI_BASE_URL"
+          CMD=(postman collection run "$POSTMAN_CONTRACT_COLLECTION_UID"
+            -e "$POSTMAN_ENVIRONMENT_UID"
+            --report-events
+            --env-var "CI_ENVIRONMENT=$CI_ENVIRONMENT")
+          if [ -f "$RUNNER_TEMP/postman-ssl/client.crt" ]; then
+            CMD+=(--ssl-client-cert "$RUNNER_TEMP/postman-ssl/client.crt"
+              --ssl-client-key "$RUNNER_TEMP/postman-ssl/client.key")
+            if [ -n "$POSTMAN_SSL_CLIENT_PASSPHRASE" ]; then
+              CMD+=(--ssl-client-passphrase "$POSTMAN_SSL_CLIENT_PASSPHRASE")
+            fi
+            if [ -f "$RUNNER_TEMP/postman-ssl/ca.crt" ]; then
+              CMD+=(--ssl-extra-ca-certs "$RUNNER_TEMP/postman-ssl/ca.crt")
+            fi
+          fi
+          "${CMD[@]}"

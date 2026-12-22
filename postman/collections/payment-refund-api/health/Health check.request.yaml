@@ -1,4 +1,5 @@
 $kind: http-request
+id: 3f44370c-f9a8-4d81-9e05-11446fe09e3a
 description: |
   Returns the health status of the refund service. Useful for monitoring
   and load balancer health checks.
@@ -9,6 +10,5 @@ headers:
 body:
   type: text
   content: ""
-settings: {}
 examples: ./.resources/Health check.resources/examples
 order: 1000
