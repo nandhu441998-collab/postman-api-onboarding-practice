@@ -25,9 +25,9 @@ jobs:
           project-name: payment-refund-api
           spec-url: https://raw.githubusercontent.com/nandhu441998-collab/postman-api-onboarding-practice/main/payment-refund-api-openapi.yaml
           postman-region: us
+          environments-json: '["prod","uat","qa","dev"]'
           postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
           postman-access-token: ${{ steps.postman-token.outputs.token }}
           postman-team-id: ${{ steps.postman-token.outputs.team-id }}
           github-token: ${{ github.token }}
-
           gh-fallback-token: ${{ secrets.GH_FALLBACK_TOKEN }}
