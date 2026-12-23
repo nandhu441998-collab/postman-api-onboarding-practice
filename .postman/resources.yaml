@@ -8,6 +8,9 @@ canonical:
     ../postman/collections/[Contract] payment-refund-api: 60911497-0aa04048-22c2-5243-bde6-8cd4f89513f7
   environments:
     ../postman/environments/prod.postman_environment.json: 60911497-3baf8fce-2690-4929-80d6-425c1f8ad4f5
+    ../postman/environments/uat.postman_environment.json: 60911497-aac3ccf8-c3c1-4488-ac40-76f2cebb3841
+    ../postman/environments/qa.postman_environment.json: 60911497-0d352069-1adf-43b2-971c-caef69690a57
+    ../postman/environments/dev.postman_environment.json: 60911497-c1764888-73b0-47c7-aef0-1e8a23e7beea
   specs:
     spec-url:https://raw.githubusercontent.com/nandhu441998-collab/postman-api-onboarding-practice/main/payment-refund-api-openapi.yaml: 9f0d4912-f418-444b-ab07-2bfc78d2fdf9
     ../payment-refund-api-openapi.yaml: 9f0d4912-f418-444b-ab07-2bfc78d2fdf9
