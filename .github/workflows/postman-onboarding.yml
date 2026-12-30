@@ -36,9 +36,9 @@ jobs:
           project-name: ${{ inputs.project_name }}
           spec-url: ${{ inputs.spec_url }}
           postman-region: us
+          environments-json: '["prod","uat","qa","dev"]'
           postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
           postman-access-token: ${{ steps.postman-token.outputs.token }}
           postman-team-id: ${{ steps.postman-token.outputs.team-id }}
           github-token: ${{ github.token }}
-
           gh-fallback-token: ${{ secrets.GH_FALLBACK_TOKEN }}
